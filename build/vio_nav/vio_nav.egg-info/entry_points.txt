@@ -1,0 +1,4 @@
+[console_scripts]
+gps_kill_node = vio_nav.gps_kill_node:main
+vio_mission = vio_nav.vio_mission:main
+

@@ -1,0 +1,18 @@
+[0.557s] Invoking command in '/home/mavrick/vio_nav_ws/build/vio_nav': PYTHONPATH=/home/mavrick/vio_nav_ws/build/vio_nav/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/mavrick/vio_nav_ws/install/vio_nav/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/mavrick/vio_nav_ws/build/vio_nav/build --no-deps symlink_data
+[0.805s] running develop
+[0.984s] running egg_info
+[0.984s] writing vio_nav.egg-info/PKG-INFO
+[0.984s] writing dependency_links to vio_nav.egg-info/dependency_links.txt
+[0.985s] writing entry points to vio_nav.egg-info/entry_points.txt
+[0.985s] writing requirements to vio_nav.egg-info/requires.txt
+[0.985s] writing top-level names to vio_nav.egg-info/top_level.txt
+[0.986s] reading manifest file 'vio_nav.egg-info/SOURCES.txt'
+[0.996s] writing manifest file 'vio_nav.egg-info/SOURCES.txt'
+[0.997s] running build_ext
+[0.997s] Creating /home/mavrick/vio_nav_ws/install/vio_nav/lib/python3.10/site-packages/vio-nav.egg-link (link to .)
+[0.998s] Installing gps_kill_node script to /home/mavrick/vio_nav_ws/install/vio_nav/lib/vio_nav
+[0.998s] Installing vio_mission script to /home/mavrick/vio_nav_ws/install/vio_nav/lib/vio_nav
+[0.998s] 
+[0.998s] Installed /home/mavrick/vio_nav_ws/build/vio_nav
+[0.998s] running symlink_data
+[1.023s] Invoked command in '/home/mavrick/vio_nav_ws/build/vio_nav' returned '0': PYTHONPATH=/home/mavrick/vio_nav_ws/build/vio_nav/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/mavrick/vio_nav_ws/install/vio_nav/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/mavrick/vio_nav_ws/build/vio_nav/build --no-deps symlink_data

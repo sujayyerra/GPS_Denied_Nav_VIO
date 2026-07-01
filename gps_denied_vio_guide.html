@@ -1,0 +1,597 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);color:var(--text-primary);}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+
+.snav{display:flex;gap:3px;margin-bottom:16px;background:var(--surface-1);border-radius:10px;padding:4px;border:0.5px solid var(--border);flex-wrap:wrap;}
+.sb{padding:6px 9px;font-size:11px;font-weight:500;text-align:center;border-radius:7px;cursor:pointer;border:none;background:transparent;color:var(--text-secondary);transition:all .15s;}
+.sb.active{background:var(--surface-2);color:var(--text-primary);border:0.5px solid var(--border-strong);}
+.sb:hover:not(.active){color:var(--text-primary);}
+.panel{display:none;}.panel.active{display:block;}
+
+.lbl{font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--text-secondary);text-transform:uppercase;margin-bottom:8px;}
+.card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px;}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.code{background:var(--surface-1);border:0.5px solid var(--border);border-radius:8px;padding:12px 14px;font-family:var(--font-mono);font-size:11px;line-height:1.75;color:var(--text-secondary);overflow-x:auto;margin-bottom:10px;white-space:pre;}
+.kw{color:#7c3aed;}.fn{color:#0ea5e9;}.st{color:#10b981;}.cm{color:var(--text-muted);}.num{color:#f59e0b;}.tg{color:#d85a30;}
+.ic{font-family:var(--font-mono);font-size:11px;background:var(--surface-1);padding:1px 6px;border-radius:4px;border:0.5px solid var(--border);white-space:nowrap;}
+.step-list{display:flex;flex-direction:column;gap:8px;}
+.step{display:flex;gap:10px;align-items:flex-start;}
+.sn{font-size:11px;font-weight:500;color:var(--text-muted);min-width:20px;margin-top:2px;}
+.sbo{flex:1;}
+.st2{font-size:13px;font-weight:500;margin-bottom:3px;}
+.sd{font-size:12px;color:var(--text-secondary);line-height:1.5;}
+.warn{background:var(--bg-warning);border:0.5px solid var(--border-warning);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--text-warning);margin-bottom:10px;display:flex;gap:8px;align-items:flex-start;}
+.ok{background:var(--bg-success);border:0.5px solid var(--border-success);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--text-success);margin-bottom:10px;display:flex;gap:8px;align-items:flex-start;}
+.info{background:var(--bg-accent);border:0.5px solid var(--border-accent);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--text-accent);margin-bottom:10px;display:flex;gap:8px;align-items:flex-start;}
+.fhdr{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.fname{font-size:11px;font-family:var(--font-mono);color:var(--text-secondary);background:var(--surface-1);padding:3px 9px;border-radius:5px;border:0.5px solid var(--border);}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.met{background:var(--surface-1);border-radius:8px;padding:10px;text-align:center;}
+.mv{font-size:16px;font-weight:500;margin-bottom:2px;}
+.ml{font-size:10px;color:var(--text-secondary);}
+.done-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.di{display:flex;gap:6px;font-size:12px;align-items:flex-start;}
+.dc{color:var(--text-success);flex-shrink:0;}
+.arch{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.an{padding:4px 9px;border-radius:6px;font-size:11px;font-weight:500;border:0.5px solid;white-space:nowrap;}
+.aa{color:var(--text-muted);font-size:10px;}
+.param-row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:0.5px solid var(--border);font-size:12px;}
+.param-row:last-child{border-bottom:none;}
+.pkey{font-family:var(--font-mono);font-size:11px;color:var(--text-primary);}
+.pval{font-family:var(--font-mono);font-size:11px;color:#0ea5e9;}
+.phase-bar{display:flex;gap:6px;margin-bottom:14px;}
+.ph{flex:1;background:var(--surface-1);border-radius:8px;padding:8px 6px;text-align:center;border:0.5px solid var(--border);}
+.phv{font-size:11px;font-weight:500;margin-bottom:2px;}
+.phl{font-size:9px;color:var(--text-secondary);}
+</style>
+
+<h2 class="sr-only">Complete implementation guide: GPS-denied navigation using PX4 EKF2 sensor fusion, simulated optical flow, and Gazebo</h2>
+
+<div class="snav">
+  <button class="sb active" onclick="sw('arch')">1. Architecture</button>
+  <button class="sb" onclick="sw('flow')">2. Optical flow SDF</button>
+  <button class="sb" onclick="sw('ekf')">3. EKF2 tuning</button>
+  <button class="sb" onclick="sw('gpskill')">4. GPS kill switch</button>
+  <button class="sb" onclick="sw('mission')">5. VIO mission</button>
+  <button class="sb" onclick="sw('launch')">6. Launch + run</button>
+  <button class="sb" onclick="sw('eval')">7. Evaluation</button>
+</div>
+
+<!-- ═══ 1. ARCHITECTURE ═══ -->
+<div id="p-arch" class="panel active">
+  <div class="metrics">
+    <div class="met"><div class="mv" style="color:#7c3aed;">EKF2</div><div class="ml">Estimator</div></div>
+    <div class="met"><div class="mv" style="color:#0ea5e9;">Optical flow</div><div class="ml">Vision source</div></div>
+    <div class="met"><div class="mv" style="color:#10b981;">Rangefinder</div><div class="ml">Altitude ref</div></div>
+    <div class="met"><div class="mv" style="color:#f59e0b;">&lt;3 m/min</div><div class="ml">Target drift</div></div>
+  </div>
+
+  <div class="lbl">Why optical flow, not full VIO/SLAM</div>
+  <div class="card" style="margin-bottom:12px;">
+    <div class="step-list">
+      <div class="step"><span class="sn">1</span><div class="sbo"><div class="sd">PX4's EKF2 has a native, well-tested optical flow fusion path — it's the same algorithm real ArduPilot/PX4 drones use for GPS-denied indoor flight with a downward camera.</div></div></div>
+      <div class="step"><span class="sn">2</span><div class="sbo"><div class="sd">Optical flow gives <b style="font-weight:500;">velocity</b>, not position — it measures how fast the ground appears to move under the camera. Combined with a rangefinder for height, EKF2 integrates this into a position estimate.</div></div></div>
+      <div class="step"><span class="sn">3</span><div class="sbo"><div class="sd">This is genuinely how commercial drones (DJI, many agricultural and indoor drones) hold position without GPS — not a simplified toy version of the real technique.</div></div></div>
+    </div>
+  </div>
+
+  <div class="lbl">Full sensor fusion pipeline</div>
+  <div class="card" style="margin-bottom:12px;">
+    <div class="arch">
+      <span class="an" style="border-color:#0ea5e9;color:#0c447c;background:#e6f1fb;">Gazebo downward cam</span>
+      <span class="aa">→</span>
+      <span class="an" style="border-color:#7c3aed;color:#3c3489;background:#eeedfe;">optical_flow plugin</span>
+      <span class="aa">→</span>
+      <span class="an" style="border-color:#0ea5e9;color:#0c447c;background:#e6f1fb;">OPTICAL_FLOW_RAD msg</span>
+    </div>
+    <div class="arch" style="margin-top:8px;">
+      <span class="an" style="border-color:#10b981;color:#085041;background:#e1f5ee;">rangefinder (lidar)</span>
+      <span class="aa">→</span>
+      <span class="an" style="border-color:#f59e0b;color:#633806;background:#faeeda;">distance_sensor</span>
+      <span class="aa">→</span>
+      <span class="an" style="border-color:#7c3aed;color:#3c3489;background:#eeedfe;">EKF2 height ref</span>
+    </div>
+    <div class="arch" style="margin-top:8px;">
+      <span class="an" style="border-color:#7c3aed;color:#3c3489;background:#eeedfe;">EKF2 flow + height</span>
+      <span class="aa">→</span>
+      <span class="an" style="border-color:#10b981;color:#085041;background:#e1f5ee;">local position estimate</span>
+      <span class="aa">→</span>
+      <span class="an" style="border-color:#0ea5e9;color:#0c447c;background:#e6f1fb;">position hold / nav</span>
+    </div>
+  </div>
+
+  <div class="lbl">Demo state machine — 4 phases</div>
+  <div class="phase-bar">
+    <div class="ph"><div class="phv" style="color:#7c3aed;">GPS FLIGHT</div><div class="phl">Normal takeoff, GPS-fused EKF2</div></div>
+    <div class="ph"><div class="phv" style="color:#0ea5e9;">GPS KILL</div><div class="phl">Cut GPS mid-hover</div></div>
+    <div class="ph"><div class="phv" style="color:#10b981;">VIO HOLD</div><div class="phl">EKF2 switches to flow-only</div></div>
+    <div class="ph"><div class="phv" style="color:#f59e0b;">VIO NAV</div><div class="phl">Waypoint flight, no GPS</div></div>
+  </div>
+
+  <div class="lbl">Repository layout</div>
+  <div class="code"><span class="cm">vio_nav_ws/
+├── src/
+│   └── vio_nav/
+│       ├── models/
+│       │   └── iris_flow/
+│       │       ├── iris_flow.sdf         <span class="st"># Iris + opt flow cam + rangefinder</span>
+│       │       └── model.config
+│       ├── worlds/
+│       │   └── vio_world.world           <span class="st"># textured floor — flow needs texture</span>
+│       ├── vio_nav/
+│       │   ├── __init__.py
+│       │   ├── gps_kill_node.py          <span class="st"># GPS injector with on/off control</span>
+│       │   └── vio_mission.py            <span class="st"># waypoint flight under VIO</span>
+│       ├── launch/
+│       │   └── vio_sim.launch.py
+│       └── results/
+│           └── vio_logs/                 <span class="st"># EKF status + drift analysis</span></div>
+
+  <div class="info"><span>ℹ</span><span>This build is the closest in the whole roadmap to your real Pixhawk1 + Pi Camera setup. The PX4 params and EKF2 fusion logic here transfer to hardware essentially unmodified — only the optical flow sensor source changes from a Gazebo plugin to a PX4Flow sensor or your Pi Camera running a flow algorithm.</span></div>
+</div>
+
+<!-- ═══ 2. OPTICAL FLOW SDF ═══ -->
+<div id="p-flow" class="panel">
+  <div class="lbl">Key sensor parameters</div>
+  <div class="card" style="margin-bottom:12px;">
+    <div class="param-row"><span class="pkey">flow camera FOV</span><span class="pval">1.05 rad (60°)<span style="color:var(--text-muted);margin-left:8px;">narrow — improves flow accuracy</span></span></div>
+    <div class="param-row"><span class="pkey">flow update rate</span><span class="pval">15 Hz<span style="color:var(--text-muted);margin-left:8px;">PX4Flow real hardware default</span></span></div>
+    <div class="param-row"><span class="pkey">rangefinder type</span><span class="pval">infrared/lidar<span style="color:var(--text-muted);margin-left:8px;">0.1–8m range, like real TF-Mini</span></span></div>
+    <div class="param-row"><span class="pkey">rangefinder rate</span><span class="pval">30 Hz</span></div>
+  </div>
+
+  <div class="fhdr"><span class="fname">models/iris_flow/iris_flow.sdf — optical flow + rangefinder section</span></div>
+  <div class="code"><span class="tg">&lt;sdf</span> version=<span class="st">"1.6"</span><span class="tg">&gt;</span>
+<span class="tg">&lt;model</span> name=<span class="st">"iris_flow"</span><span class="tg">&gt;</span>
+
+  <span class="tg">&lt;include&gt;</span>
+    <span class="tg">&lt;uri&gt;</span>model://iris<span class="tg">&lt;/uri&gt;</span>
+  <span class="tg">&lt;/include&gt;</span>
+
+  <span class="cm">&lt;!-- Optical flow camera — narrow FOV, downward facing --&gt;</span>
+  <span class="tg">&lt;link</span> name=<span class="st">"flow_link"</span><span class="tg">&gt;</span>
+    <span class="tg">&lt;pose&gt;</span>0 0 -0.03 0 1.5708 0<span class="tg">&lt;/pose&gt;</span>
+    <span class="tg">&lt;inertial&gt;&lt;mass&gt;</span>0.02<span class="tg">&lt;/mass&gt;</span>
+      <span class="tg">&lt;inertia&gt;&lt;ixx&gt;</span>0.00001<span class="tg">&lt;/ixx&gt;&lt;iyy&gt;</span>0.00001<span class="tg">&lt;/iyy&gt;</span>
+        <span class="tg">&lt;izz&gt;</span>0.00001<span class="tg">&lt;/izz&gt;&lt;/inertia&gt;&lt;/inertial&gt;</span>
+
+    <span class="tg">&lt;sensor</span> name=<span class="st">"optical_flow_sensor"</span> type=<span class="st">"camera"</span><span class="tg">&gt;</span>
+      <span class="tg">&lt;always_on&gt;</span>true<span class="tg">&lt;/always_on&gt;</span>
+      <span class="tg">&lt;update_rate&gt;</span>15<span class="tg">&lt;/update_rate&gt;</span>
+      <span class="tg">&lt;camera&gt;</span>
+        <span class="tg">&lt;horizontal_fov&gt;</span>1.05<span class="tg">&lt;/horizontal_fov&gt;</span>
+        <span class="tg">&lt;image&gt;</span>
+          <span class="tg">&lt;width&gt;</span>64<span class="tg">&lt;/width&gt;</span>   <span class="cm">&lt;!-- low res, like PX4Flow hardware --&gt;</span>
+          <span class="tg">&lt;height&gt;</span>64<span class="tg">&lt;/height&gt;</span>
+          <span class="tg">&lt;format&gt;</span>L8<span class="tg">&lt;/format&gt;</span>  <span class="cm">&lt;!-- greyscale --&gt;</span>
+        <span class="tg">&lt;/image&gt;</span>
+        <span class="tg">&lt;clip&gt;&lt;near&gt;</span>0.05<span class="tg">&lt;/near&gt;&lt;far&gt;</span>10<span class="tg">&lt;/far&gt;&lt;/clip&gt;</span>
+      <span class="tg">&lt;/camera&gt;</span>
+
+      <span class="tg">&lt;plugin</span> name=<span class="st">"optical_flow_plugin"</span>
+               filename=<span class="st">"libgazebo_ros_optical_flow.so"</span><span class="tg">&gt;</span>
+        <span class="tg">&lt;ros&gt;&lt;namespace&gt;</span>flow<span class="tg">&lt;/namespace&gt;&lt;/ros&gt;</span>
+        <span class="tg">&lt;hfov&gt;</span>1.05<span class="tg">&lt;/hfov&gt;</span>
+        <span class="tg">&lt;output_rate&gt;</span>15<span class="tg">&lt;/output_rate&gt;</span>
+      <span class="tg">&lt;/plugin&gt;</span>
+    <span class="tg">&lt;/sensor&gt;</span>
+  <span class="tg">&lt;/link&gt;</span>
+
+  <span class="cm">&lt;!-- Downward rangefinder — gives EKF2 the height reference
+       optical flow needs to convert pixel motion to metres --&gt;</span>
+  <span class="tg">&lt;link</span> name=<span class="st">"rangefinder_link"</span><span class="tg">&gt;</span>
+    <span class="tg">&lt;pose&gt;</span>0 0 -0.04 0 1.5708 0<span class="tg">&lt;/pose&gt;</span>
+    <span class="tg">&lt;inertial&gt;&lt;mass&gt;</span>0.01<span class="tg">&lt;/mass&gt;</span>
+      <span class="tg">&lt;inertia&gt;&lt;ixx&gt;</span>0.000001<span class="tg">&lt;/ixx&gt;&lt;iyy&gt;</span>0.000001<span class="tg">&lt;/iyy&gt;</span>
+        <span class="tg">&lt;izz&gt;</span>0.000001<span class="tg">&lt;/izz&gt;&lt;/inertia&gt;&lt;/inertial&gt;</span>
+
+    <span class="tg">&lt;sensor</span> name=<span class="st">"rangefinder_sensor"</span> type=<span class="st">"ray"</span><span class="tg">&gt;</span>
+      <span class="tg">&lt;update_rate&gt;</span>30<span class="tg">&lt;/update_rate&gt;</span>
+      <span class="tg">&lt;ray&gt;</span>
+        <span class="tg">&lt;scan&gt;&lt;horizontal&gt;&lt;samples&gt;</span>1<span class="tg">&lt;/samples&gt;</span>
+          <span class="tg">&lt;min_angle&gt;</span>0<span class="tg">&lt;/min_angle&gt;&lt;max_angle&gt;</span>0<span class="tg">&lt;/max_angle&gt;</span>
+        <span class="tg">&lt;/horizontal&gt;&lt;/scan&gt;</span>
+        <span class="tg">&lt;range&gt;&lt;min&gt;</span>0.1<span class="tg">&lt;/min&gt;&lt;max&gt;</span>8.0<span class="tg">&lt;/max&gt;</span>
+          <span class="tg">&lt;resolution&gt;</span>0.01<span class="tg">&lt;/resolution&gt;&lt;/range&gt;</span>
+      <span class="tg">&lt;/ray&gt;</span>
+      <span class="tg">&lt;plugin</span> name=<span class="st">"rangefinder_plugin"</span>
+               filename=<span class="st">"libgazebo_ros_ray_sensor.so"</span><span class="tg">&gt;</span>
+        <span class="tg">&lt;ros&gt;&lt;remapping&gt;</span>~/out:=/rangefinder<span class="tg">&lt;/remapping&gt;&lt;/ros&gt;</span>
+        <span class="tg">&lt;output_type&gt;</span>sensor_msgs/Range<span class="tg">&lt;/output_type&gt;</span>
+      <span class="tg">&lt;/plugin&gt;</span>
+    <span class="tg">&lt;/sensor&gt;</span>
+  <span class="tg">&lt;/link&gt;</span>
+
+  <span class="tg">&lt;joint</span> name=<span class="st">"flow_joint"</span> type=<span class="st">"fixed"</span><span class="tg">&gt;</span>
+    <span class="tg">&lt;parent&gt;</span>iris::base_link<span class="tg">&lt;/parent&gt;&lt;child&gt;</span>flow_link<span class="tg">&lt;/child&gt;</span>
+  <span class="tg">&lt;/joint&gt;</span>
+  <span class="tg">&lt;joint</span> name=<span class="st">"rangefinder_joint"</span> type=<span class="st">"fixed"</span><span class="tg">&gt;</span>
+    <span class="tg">&lt;parent&gt;</span>iris::base_link<span class="tg">&lt;/parent&gt;&lt;child&gt;</span>rangefinder_link<span class="tg">&lt;/child&gt;</span>
+  <span class="tg">&lt;/joint&gt;</span>
+
+<span class="tg">&lt;/model&gt;
+&lt;/sdf&gt;</span></div>
+
+  <div class="warn"><span>⚠</span><span>Optical flow needs <b style="font-weight:500;">visual texture</b> on the ground to compute motion — a flat grey Gazebo ground plane gives near-zero flow signal. Use a textured floor (checkerboard, concrete, gravel material) in your world file or flow quality will be unusably noisy.</span></div>
+</div>
+
+<!-- ═══ 3. EKF2 TUNING ═══ -->
+<div id="p-ekf" class="panel">
+  <div class="lbl">PX4 params required for flow-based EKF2 fusion</div>
+  <div class="card" style="margin-bottom:12px;">
+    <div class="param-row"><span class="pkey">EKF2_OF_CTRL</span><span class="pval">1<span style="color:var(--text-muted);margin-left:8px;">enable optical flow fusion</span></span></div>
+    <div class="param-row"><span class="pkey">EKF2_HGT_REF</span><span class="pval">2 (Range)<span style="color:var(--text-muted);margin-left:8px;">use rangefinder for height, not baro</span></span></div>
+    <div class="param-row"><span class="pkey">EKF2_RNG_CTRL</span><span class="pval">1<span style="color:var(--text-muted);margin-left:8px;">enable rangefinder fusion</span></span></div>
+    <div class="param-row"><span class="pkey">EKF2_GPS_CTRL</span><span class="pval">0<span style="color:var(--text-muted);margin-left:8px;">disable GPS fusion entirely (for pure VIO test)</span></span></div>
+    <div class="param-row"><span class="pkey">EKF2_OF_QMIN</span><span class="pval">100<span style="color:var(--text-muted);margin-left:8px;">min flow quality to accept a measurement</span></span></div>
+    <div class="param-row"><span class="pkey">EKF2_OF_N_MIN</span><span class="pval">0.05<span style="color:var(--text-muted);margin-left:8px;">flow noise floor (rad/s)</span></span></div>
+    <div class="param-row"><span class="pkey">SENS_FLOW_MINHGT</span><span class="pval">0.3<span style="color:var(--text-muted);margin-left:8px;">min height for valid flow (metres)</span></span></div>
+    <div class="param-row"><span class="pkey">SENS_FLOW_MAXHGT</span><span class="pval">5.0<span style="color:var(--text-muted);margin-left:8px;">max height for valid flow</span></span></div>
+  </div>
+
+  <div class="lbl">Set params via PyMAVLink before flight</div>
+  <div class="fhdr"><span class="fname">scripts/set_vio_params.py</span></div>
+  <div class="code"><span class="kw">from</span> pymavlink <span class="kw">import</span> mavutil
+<span class="kw">import</span> time
+
+mav = mavutil.<span class="fn">mavlink_connection</span>(<span class="st">'udp:127.0.0.1:14540'</span>)
+mav.<span class="fn">wait_heartbeat</span>()
+
+params = {
+    <span class="st">'EKF2_OF_CTRL'</span>:    <span class="num">1</span>,
+    <span class="st">'EKF2_HGT_REF'</span>:    <span class="num">2</span>,
+    <span class="st">'EKF2_RNG_CTRL'</span>:   <span class="num">1</span>,
+    <span class="st">'EKF2_OF_QMIN'</span>:    <span class="num">100</span>,
+    <span class="st">'EKF2_OF_N_MIN'</span>:   <span class="num">0.05</span>,
+    <span class="st">'SENS_FLOW_MINHGT'</span>: <span class="num">0.3</span>,
+    <span class="st">'SENS_FLOW_MAXHGT'</span>: <span class="num">5.0</span>,
+    <span class="cm"># Keep GPS_CTRL=3 (default) for Phase 1 — disable later for pure VIO</span>
+}
+
+<span class="kw">for</span> name, value <span class="kw">in</span> params.items():
+    mav.mav.<span class="fn">param_set_send</span>(
+        mav.target_system, mav.target_component,
+        name.<span class="fn">encode</span>(), float(value),
+        mavutil.mavlink.MAV_PARAM_TYPE_REAL32)
+    time.<span class="fn">sleep</span>(<span class="num">0.1</span>)
+    <span class="fn">print</span>(<span class="st">f'Set {name} = {value}'</span>)
+
+<span class="fn">print</span>(<span class="st">'VIO params configured. Reboot SITL to apply EKF2_HGT_REF change.'</span>)</div>
+
+  <div class="info"><span>ℹ</span><span><span class="ic">EKF2_HGT_REF=2</span> is the critical setting — it tells EKF2 to trust the rangefinder over barometer for altitude. Without this, baro drift compounds with flow drift and your hold gets sloppy fast, especially in a small Gazebo world with thermal-free but still imperfect baro simulation.</span></div>
+
+  <div class="lbl">How EKF2 decides which estimator to trust — innovation gating</div>
+  <div class="card">
+    <div class="step-list">
+      <div class="step"><span class="sn">1</span><div class="sbo"><div class="sd">Every measurement (GPS, flow, rangefinder) produces an <b style="font-weight:500;">innovation</b> — the gap between what the sensor says and what the filter's current state predicts.</div></div></div>
+      <div class="step"><span class="sn">2</span><div class="sbo"><div class="sd">If innovation exceeds a gate threshold, EKF2 rejects that single measurement as an outlier rather than corrupting the whole state — this is what makes GPS spoofing detectable.</div></div></div>
+      <div class="step"><span class="sn">3</span><div class="sbo"><div class="sd">When GPS disappears entirely (not spoofed, just gone), EKF2 stops receiving GPS innovations and continues propagating from whichever other sources remain — here, optical flow + rangefinder.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 4. GPS KILL SWITCH ═══ -->
+<div id="p-gpskill" class="panel">
+  <div class="lbl">gps_kill_node.py — controllable GPS dropout for the demo</div>
+  <div class="fhdr"><span class="fname">vio_nav/gps_kill_node.py</span></div>
+  <div class="code"><span class="kw">import</span> rclpy
+<span class="kw">from</span> rclpy.node <span class="kw">import</span> Node
+<span class="kw">from</span> std_srvs.srv <span class="kw">import</span> SetBool
+<span class="kw">from</span> px4_msgs.msg <span class="kw">import</span> SensorGps
+<span class="kw">import</span> time
+
+<span class="kw">class</span> <span class="fn">GpsKillNode</span>(Node):
+    <span class="st">"""
+    Intercepts/blocks GPS publishing on command — simulates
+    GPS-denied environment (urban canyon, indoor, jamming).
+    """</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        <span class="fn">super()</span>.<span class="fn">__init__</span>(<span class="st">'gps_kill_node'</span>)
+
+        self.gps_blocked = <span class="kw">False</span>
+        self.last_gps_msg = <span class="kw">None</span>
+
+        <span class="cm"># Subscribe to Gazebo's simulated GPS</span>
+        self.<span class="fn">create_subscription</span>(
+            SensorGps, <span class="st">'/fmu/in/sensor_gps_raw'</span>,
+            self.<span class="fn">gps_cb</span>, <span class="num">10</span>)
+
+        <span class="cm"># Re-publish only when not blocked — this is the actual kill switch</span>
+        self.gps_pub = self.<span class="fn">create_publisher</span>(
+            SensorGps, <span class="st">'/fmu/in/sensor_gps'</span>, <span class="num">10</span>)
+
+        self.<span class="fn">create_service</span>(
+            SetBool, <span class="st">'/gps/set_blocked'</span>,
+            self.<span class="fn">set_blocked_cb</span>)
+
+        self.<span class="fn">get_logger</span>().<span class="fn">info</span>(<span class="st">'GPS kill switch ready — armed and passing GPS'</span>)
+
+    <span class="kw">def</span> <span class="fn">gps_cb</span>(self, msg):
+        self.last_gps_msg = msg
+        <span class="kw">if</span> <span class="kw">not</span> self.gps_blocked:
+            self.gps_pub.<span class="fn">publish</span>(msg)
+        <span class="cm"># When blocked: simply don't republish — PX4's GPS timeout
+        # (~1.5s default) handles detecting the loss naturally,
+        # exactly like real-world signal loss in a tunnel/canyon</span>
+
+    <span class="kw">def</span> <span class="fn">set_blocked_cb</span>(self, request, response):
+        self.gps_blocked = request.data
+        state = <span class="st">'BLOCKED'</span> <span class="kw">if</span> request.data <span class="kw">else</span> <span class="st">'RESTORED'</span>
+        self.<span class="fn">get_logger</span>().<span class="fn">warn</span>(<span class="st">f'GPS {state}'</span>)
+        response.success = <span class="kw">True</span>
+        response.message = <span class="st">f'GPS {state.lower()}'</span>
+        <span class="kw">return</span> response
+
+<span class="kw">def</span> <span class="fn">main</span>():
+    rclpy.<span class="fn">init</span>()
+    node = <span class="fn">GpsKillNode</span>()
+    rclpy.<span class="fn">spin</span>(node)
+
+<span class="kw">if</span> __name__ == <span class="st">'__main__'</span>:
+    <span class="fn">main</span>()</div>
+
+  <div class="lbl">Trigger GPS loss live during the demo</div>
+  <div class="code"><span class="cm"># Kill GPS — drone must fall back to optical flow + rangefinder</span>
+ros2 service call /gps/set_blocked std_srvs/srv/SetBool \
+  <span class="st">"{data: true}"</span>
+
+<span class="cm"># Restore GPS — EKF2 re-acquires and fuses GPS again</span>
+ros2 service call /gps/set_blocked std_srvs/srv/SetBool \
+  <span class="st">"{data: false}"</span>
+
+<span class="cm"># Watch the EKF2 estimator status change in real time</span>
+ros2 topic echo /fmu/out/estimator_status_flags</div>
+
+  <div class="ok"><span>✓</span><span>This approach — silently dropping the topic rather than publishing garbage data — is the cleanest way to simulate real GPS loss. It exercises PX4's actual timeout-based failsafe logic, the same code path that runs on real hardware flying under a bridge or inside a warehouse.</span></div>
+</div>
+
+<!-- ═══ 5. VIO MISSION ═══ -->
+<div id="p-mission" class="panel">
+  <div class="lbl">vio_mission.py — full demo sequence: GPS flight → kill → VIO hold → VIO nav</div>
+  <div class="fhdr"><span class="fname">vio_nav/vio_mission.py</span></div>
+  <div class="code"><span class="kw">from</span> pymavlink <span class="kw">import</span> mavutil
+<span class="kw">import</span> rclpy
+<span class="kw">from</span> rclpy.node <span class="kw">import</span> Node
+<span class="kw">from</span> std_srvs.srv <span class="kw">import</span> SetBool
+<span class="kw">import</span> time
+
+<span class="kw">class</span> <span class="fn">VioMission</span>(Node):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        <span class="fn">super()</span>.<span class="fn">__init__</span>(<span class="st">'vio_mission'</span>)
+        self.gps_client = self.<span class="fn">create_client</span>(
+            SetBool, <span class="st">'/gps/set_blocked'</span>)
+        self.mav = mavutil.<span class="fn">mavlink_connection</span>(<span class="st">'udp:127.0.0.1:14540'</span>)
+        self.mav.<span class="fn">wait_heartbeat</span>()
+
+    <span class="kw">def</span> <span class="fn">set_gps_blocked</span>(self, blocked):
+        req = <span class="fn">SetBool</span>.<span class="fn">Request</span>()
+        req.data = blocked
+        future = self.gps_client.<span class="fn">call_async</span>(req)
+        rclpy.<span class="fn">spin_until_future_complete</span>(self, future)
+
+    <span class="kw">def</span> <span class="fn">arm_and_takeoff</span>(self, alt=<span class="num">3.0</span>):
+        self.<span class="fn">_set_mode</span>(<span class="st">'GUIDED'</span>)
+        time.<span class="fn">sleep</span>(<span class="num">1</span>)
+        self.mav.mav.<span class="fn">command_long_send</span>(
+            self.mav.target_system, self.mav.target_component,
+            mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM,
+            <span class="num">0</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>)
+        time.<span class="fn">sleep</span>(<span class="num">2</span>)
+        self.mav.mav.<span class="fn">command_long_send</span>(
+            self.mav.target_system, self.mav.target_component,
+            mavutil.mavlink.MAV_CMD_NAV_TAKEOFF,
+            <span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>, alt)
+        <span class="fn">print</span>(<span class="st">f'Phase 1: GPS FLIGHT — takeoff to {alt}m'</span>)
+        time.<span class="fn">sleep</span>(<span class="num">8</span>)
+
+    <span class="kw">def</span> <span class="fn">run_demo</span>(self):
+        <span class="cm"># ── Phase 1: normal GPS flight ──────────────────────</span>
+        self.<span class="fn">arm_and_takeoff</span>(alt=<span class="num">3.0</span>)
+        self.<span class="fn">_goto_local</span>(<span class="num">3</span>, <span class="num">0</span>, -<span class="num">3</span>)  <span class="cm"># fly 3m forward under GPS</span>
+        time.<span class="fn">sleep</span>(<span class="num">6</span>)
+
+        <span class="cm"># ── Phase 2: kill GPS ────────────────────────────────</span>
+        <span class="fn">print</span>(<span class="st">'Phase 2: GPS KILL — cutting signal'</span>)
+        self.<span class="fn">set_gps_blocked</span>(<span class="kw">True</span>)
+        time.<span class="fn">sleep</span>(<span class="num">2</span>)  <span class="cm"># let PX4 detect the timeout</span>
+
+        <span class="cm"># ── Phase 3: hold position under VIO only ───────────</span>
+        <span class="fn">print</span>(<span class="st">'Phase 3: VIO HOLD — flow + rangefinder only'</span>)
+        time.<span class="fn">sleep</span>(<span class="num">8</span>)  <span class="cm"># observe drift over a held position</span>
+
+        <span class="cm"># ── Phase 4: navigate waypoints under VIO ───────────</span>
+        <span class="fn">print</span>(<span class="st">'Phase 4: VIO NAV — waypoint flight, no GPS'</span>)
+        self.<span class="fn">_goto_local</span>(<span class="num">5</span>, <span class="num">2</span>, -<span class="num">3</span>)
+        time.<span class="fn">sleep</span>(<span class="num">6</span>)
+        self.<span class="fn">_goto_local</span>(<span class="num">2</span>, -<span class="num">2</span>, -<span class="num">3</span>)
+        time.<span class="fn">sleep</span>(<span class="num">6</span>)
+
+        <span class="cm"># ── Restore GPS, land ────────────────────────────────</span>
+        <span class="fn">print</span>(<span class="st">'GPS restored — landing'</span>)
+        self.<span class="fn">set_gps_blocked</span>(<span class="kw">False</span>)
+        time.<span class="fn">sleep</span>(<span class="num">2</span>)
+        self.<span class="fn">_set_mode</span>(<span class="st">'LAND'</span>)
+
+    <span class="kw">def</span> <span class="fn">_goto_local</span>(self, x, y, z):
+        self.mav.mav.<span class="fn">set_position_target_local_ned_send</span>(
+            <span class="num">0</span>, self.mav.target_system, self.mav.target_component,
+            mavutil.mavlink.MAV_FRAME_LOCAL_NED,
+            <span class="num">0b0000111111111000</span>, x, y, z,
+            <span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>)
+
+    <span class="kw">def</span> <span class="fn">_set_mode</span>(self, mode):
+        mode_id = self.mav.<span class="fn">mode_mapping</span>()[mode]
+        self.mav.mav.<span class="fn">set_mode_send</span>(
+            self.mav.target_system,
+            mavutil.mavlink.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED, mode_id)
+
+<span class="kw">def</span> <span class="fn">main</span>():
+    rclpy.<span class="fn">init</span>()
+    node = <span class="fn">VioMission</span>()
+    node.<span class="fn">run_demo</span>()
+
+<span class="kw">if</span> __name__ == <span class="st">'__main__'</span>:
+    <span class="fn">main</span>()</div>
+
+  <div class="info"><span>ℹ</span><span>The 4-phase structure (GPS flight → kill → hold → nav) is deliberately staged for a presentation. Phase 3 (hold) is your most important visual — watching the drone stay roughly in place with zero GPS is the moment that makes a non-technical audience understand what just happened.</span></div>
+</div>
+
+<!-- ═══ 6. LAUNCH + RUN ═══ -->
+<div id="p-launch" class="panel">
+  <div class="lbl">vio_sim.launch.py</div>
+  <div class="fhdr"><span class="fname">launch/vio_sim.launch.py</span></div>
+  <div class="code"><span class="kw">from</span> launch <span class="kw">import</span> LaunchDescription
+<span class="kw">from</span> launch.actions <span class="kw">import</span> ExecuteProcess, TimerAction
+<span class="kw">from</span> launch_ros.actions <span class="kw">import</span> Node
+<span class="kw">from</span> ament_index_python.packages <span class="kw">import</span> get_package_share_directory
+<span class="kw">import</span> os
+
+<span class="kw">def</span> <span class="fn">generate_launch_description</span>():
+    pkg = get_package_share_directory(<span class="st">'vio_nav'</span>)
+    world = os.path.<span class="fn">join</span>(pkg, <span class="st">'worlds'</span>, <span class="st">'vio_world.world'</span>)
+
+    <span class="kw">return</span> <span class="fn">LaunchDescription</span>([
+
+        <span class="cm"># 1. Gazebo — textured floor is critical for flow quality</span>
+        <span class="fn">ExecuteProcess</span>(cmd=[<span class="st">'gazebo'</span>, <span class="st">'--verbose'</span>, world,
+            <span class="st">'-s'</span>, <span class="st">'libgazebo_ros_factory.so'</span>], output=<span class="st">'screen'</span>),
+
+        <span class="cm"># 2. Spawn iris_flow</span>
+        <span class="fn">TimerAction</span>(period=<span class="num">3.0</span>, actions=[
+            <span class="fn">ExecuteProcess</span>(cmd=[
+                <span class="st">'ros2'</span>, <span class="st">'run'</span>, <span class="st">'gazebo_ros'</span>, <span class="st">'spawn_entity.py'</span>,
+                <span class="st">'-file'</span>, os.path.<span class="fn">join</span>(pkg,<span class="st">'models'</span>,<span class="st">'iris_flow'</span>,<span class="st">'iris_flow.sdf'</span>),
+                <span class="st">'-entity'</span>, <span class="st">'iris_flow'</span>,
+                <span class="st">'-x'</span>,<span class="st">'0'</span>,<span class="st">'-y'</span>,<span class="st">'0'</span>,<span class="st">'-z'</span>,<span class="st">'0.5'</span>,
+            ], output=<span class="st">'screen'</span>)
+        ]),
+
+        <span class="cm"># 3. GPS kill switch node</span>
+        <span class="fn">TimerAction</span>(period=<span class="num">5.0</span>, actions=[
+            <span class="fn">Node</span>(package=<span class="st">'vio_nav'</span>,
+                 executable=<span class="st">'gps_kill_node'</span>, output=<span class="st">'screen'</span>)
+        ]),
+
+        <span class="cm"># 4. RViz — set up flow vector + estimator status displays</span>
+        <span class="fn">TimerAction</span>(period=<span class="num">5.0</span>, actions=[
+            <span class="fn">Node</span>(package=<span class="st">'rviz2'</span>, executable=<span class="st">'rviz2'</span>)
+        ]),
+    ])</div>
+
+  <div class="lbl">Full run sequence</div>
+  <div class="code"><span class="cm"># Terminal 1: PX4 SITL</span>
+cd ~/PX4-Autopilot && make px4_sitl gazebo-classic_iris
+
+<span class="cm"># Terminal 2: Micro XRCE bridge</span>
+MicroXRCEAgent udp4 -p 8888
+
+<span class="cm"># Terminal 3: full VIO sim stack</span>
+ros2 launch vio_nav vio_sim.launch.py
+
+<span class="cm"># Terminal 4: configure EKF2 params (run once after SITL boots)</span>
+python3 ~/vio_nav_ws/src/vio_nav/scripts/set_vio_params.py
+
+<span class="cm"># Terminal 5: run the full 4-phase demo mission</span>
+python3 ~/vio_nav_ws/src/vio_nav/vio_nav/vio_mission.py
+
+<span class="cm"># Terminal 6: watch EKF2 estimator flags live</span>
+ros2 topic echo /fmu/out/estimator_status_flags</div>
+
+  <div class="warn"><span>⚠</span><span>Run <span class="ic">set_vio_params.py</span> once and reboot PX4 SITL before flying — <span class="ic">EKF2_HGT_REF</span> changes require a reboot to take effect; PX4 won't apply it live mid-flight.</span></div>
+</div>
+
+<!-- ═══ 7. EVALUATION ═══ -->
+<div id="p-eval" class="panel">
+  <div class="lbl">Drift analysis — quantify VIO hold accuracy for your presentation</div>
+  <div class="fhdr"><span class="fname">scripts/analyze_vio_drift.py</span></div>
+  <div class="code"><span class="kw">from</span> pyulog <span class="kw">import</span> ULog
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">analyze_vio_drift</span>(ulg_path):
+    ulog = <span class="fn">ULog</span>(ulg_path)
+
+    <span class="cm"># Load local position and estimator status</span>
+    pos_data = <span class="kw">next</span>(d <span class="kw">for</span> d <span class="kw">in</span> ulog.data_list
+                    <span class="kw">if</span> d.name == <span class="st">'vehicle_local_position'</span>)
+    df = pd.<span class="fn">DataFrame</span>(pos_data.data)
+    df[<span class="st">'t'</span>] = (df[<span class="st">'timestamp'</span>] - df[<span class="st">'timestamp'</span>].<span class="fn">iloc</span>[<span class="num">0</span>]) / <span class="num">1e6</span>
+
+    status_data = <span class="kw">next</span>(d <span class="kw">for</span> d <span class="kw">in</span> ulog.data_list
+                       <span class="kw">if</span> d.name == <span class="st">'vehicle_status'</span>)
+    status_df = pd.<span class="fn">DataFrame</span>(status_data.data)
+    status_df[<span class="st">'t'</span>] = (status_df[<span class="st">'timestamp'</span>] -
+                     status_df[<span class="st">'timestamp'</span>].<span class="fn">iloc</span>[<span class="num">0</span>]) / <span class="num">1e6</span>
+
+    <span class="cm"># Find the GPS-denied window — gps_fix flag drops</span>
+    gps_data = <span class="kw">next</span>(d <span class="kw">for</span> d <span class="kw">in</span> ulog.data_list
+                    <span class="kw">if</span> d.name == <span class="st">'vehicle_gps_position'</span>)
+    gps_df = pd.<span class="fn">DataFrame</span>(gps_data.data)
+    gps_df[<span class="st">'t'</span>] = (gps_df[<span class="st">'timestamp'</span>] -
+                  gps_df[<span class="st">'timestamp'</span>].<span class="fn">iloc</span>[<span class="num">0</span>]) / <span class="num">1e6</span>
+
+    <span class="cm"># Compute horizontal drift during the GPS-denied window</span>
+    <span class="cm"># (using the position estimate when GPS-fix flag was 0)</span>
+    denied = gps_df[gps_df[<span class="st">'fix_type'</span>] &lt; <span class="num">3</span>]
+    <span class="kw">if</span> <span class="fn">len</span>(denied) &gt; <span class="num">0</span>:
+        t_start, t_end = denied[<span class="st">'t'</span>].<span class="fn">iloc</span>[<span class="num">0</span>], denied[<span class="st">'t'</span>].<span class="fn">iloc</span>[-<span class="num">1</span>]
+        window = df[(df[<span class="st">'t'</span>] &gt;= t_start) & (df[<span class="st">'t'</span>] &lt;= t_end)]
+
+        x0, y0 = window[<span class="st">'x'</span>].<span class="fn">iloc</span>[<span class="num">0</span>], window[<span class="st">'y'</span>].<span class="fn">iloc</span>[<span class="num">0</span>]
+        drift = np.<span class="fn">sqrt</span>((window[<span class="st">'x'</span>]-x0)**<span class="num">2</span> + (window[<span class="st">'y'</span>]-y0)**<span class="num">2</span>)
+        duration_min = (t_end - t_start) / <span class="num">60</span>
+
+        <span class="fn">print</span>(<span class="st">f'GPS-denied duration: {t_end-t_start:.1f}s'</span>)
+        <span class="fn">print</span>(<span class="st">f'Max drift: {drift.max():.2f}m'</span>)
+        <span class="fn">print</span>(<span class="st">f'Drift rate: {drift.max()/duration_min:.2f} m/min'</span>)
+
+    <span class="cm"># Plot: trajectory + GPS-denied window shaded</span>
+    fig, axes = plt.<span class="fn">subplots</span>(<span class="num">2</span>, <span class="num">1</span>, figsize=(<span class="num">12</span>,<span class="num">8</span>))
+    axes[<span class="num">0</span>].<span class="fn">plot</span>(df[<span class="st">'x'</span>], df[<span class="st">'y'</span>], color=<span class="st">'#0ea5e9'</span>)
+    axes[<span class="num">0</span>].<span class="fn">set_title</span>(<span class="st">'Flight trajectory (X-Y)'</span>)
+    axes[<span class="num">0</span>].<span class="fn">set_aspect</span>(<span class="st">'equal'</span>)
+
+    axes[<span class="num">1</span>].<span class="fn">plot</span>(df[<span class="st">'t'</span>], df[<span class="st">'x'</span>], label=<span class="st">'x'</span>)
+    axes[<span class="num">1</span>].<span class="fn">plot</span>(df[<span class="st">'t'</span>], df[<span class="st">'y'</span>], label=<span class="st">'y'</span>)
+    <span class="kw">if</span> <span class="fn">len</span>(denied) &gt; <span class="num">0</span>:
+        axes[<span class="num">1</span>].<span class="fn">axvspan</span>(t_start, t_end, alpha=<span class="num">0.2</span>,
+                         color=<span class="st">'#ef4444'</span>, label=<span class="st">'GPS denied'</span>)
+    axes[<span class="num">1</span>].<span class="fn">legend</span>(); axes[<span class="num">1</span>].<span class="fn">set_title</span>(<span class="st">'Position vs time'</span>)
+    plt.<span class="fn">savefig</span>(<span class="st">'vio_drift_analysis.png'</span>, dpi=<span class="num">150</span>)
+    plt.<span class="fn">show</span>()</div>
+
+  <div class="lbl">Done criteria for portfolio</div>
+  <div class="card">
+    <div class="done-grid">
+      <div class="di"><span class="dc">✓</span><span>EKF2 successfully holds position with GPS fully blocked</span></div>
+      <div class="di"><span class="dc">✓</span><span>Estimator status shows flow + rangefinder fusion active</span></div>
+      <div class="di"><span class="dc">✓</span><span>Drone navigates waypoints under VIO-only conditions</span></div>
+      <div class="di"><span class="dc">✓</span><span>Drift rate measured and quoted (target &lt;3 m/min)</span></div>
+      <div class="di"><span class="dc">✓</span><span>GPS restoration shows smooth EKF2 re-acquisition</span></div>
+      <div class="di"><span class="dc">✓</span><span>Trajectory plot with GPS-denied window shaded</span></div>
+      <div class="di"><span class="dc">✓</span><span>Screen-recorded full 4-phase demo, Gazebo + RViz</span></div>
+      <div class="di"><span class="dc">✓</span><span>README documents the EKF2 param rationale</span></div>
+    </div>
+  </div>
+
+  <div class="lbl">What this proves for your promotion case</div>
+  <div class="card">
+    <div class="step-list">
+      <div class="step"><span class="sn">1</span><div class="sbo"><div class="st2">Real-world relevance</div><div class="sd">GPS denial is an active operational problem — urban canyons, indoor warehouses, jamming. This isn't a toy demo, it's a current industry challenge.</div></div></div>
+      <div class="step"><span class="sn">2</span><div class="sbo"><div class="st2">Deep sensor fusion understanding</div><div class="sd">You're not just calling a library — you tuned EKF2's actual fusion gates and height reference source, which is estimator-level engineering.</div></div></div>
+      <div class="step"><span class="sn">3</span><div class="sbo"><div class="st2">Direct hardware path</div><div class="sd">This exact EKF2 configuration runs on your Pixhawk1. Swap the Gazebo flow plugin for a PX4Flow module or Pi Camera flow algorithm and it's production-ready.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function sw(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>

@@ -1,0 +1,25 @@
+running develop
+running egg_info
+creating vio_nav.egg-info
+writing vio_nav.egg-info/PKG-INFO
+writing dependency_links to vio_nav.egg-info/dependency_links.txt
+writing entry points to vio_nav.egg-info/entry_points.txt
+writing requirements to vio_nav.egg-info/requires.txt
+writing top-level names to vio_nav.egg-info/top_level.txt
+writing manifest file 'vio_nav.egg-info/SOURCES.txt'
+reading manifest file 'vio_nav.egg-info/SOURCES.txt'
+writing manifest file 'vio_nav.egg-info/SOURCES.txt'
+running build_ext
+Creating /home/mavrick/vio_nav_ws/install/vio_nav/lib/python3.10/site-packages/vio-nav.egg-link (link to .)
+Installing gps_kill_node script to /home/mavrick/vio_nav_ws/install/vio_nav/lib/vio_nav
+Installing vio_mission script to /home/mavrick/vio_nav_ws/install/vio_nav/lib/vio_nav
+
+Installed /home/mavrick/vio_nav_ws/build/vio_nav
+running symlink_data
+creating /home/mavrick/vio_nav_ws/install/vio_nav/share/ament_index
+creating /home/mavrick/vio_nav_ws/install/vio_nav/share/ament_index/resource_index
+creating /home/mavrick/vio_nav_ws/install/vio_nav/share/ament_index/resource_index/packages
+symbolically linking /home/mavrick/vio_nav_ws/build/vio_nav/resource/vio_nav -> /home/mavrick/vio_nav_ws/install/vio_nav/share/ament_index/resource_index/packages
+symbolically linking /home/mavrick/vio_nav_ws/build/vio_nav/package.xml -> /home/mavrick/vio_nav_ws/install/vio_nav/share/vio_nav
+creating /home/mavrick/vio_nav_ws/install/vio_nav/share/vio_nav/launch
+symbolically linking /home/mavrick/vio_nav_ws/build/vio_nav/launch/vio_sim.launch.py -> /home/mavrick/vio_nav_ws/install/vio_nav/share/vio_nav/launch

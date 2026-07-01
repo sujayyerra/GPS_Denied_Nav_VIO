@@ -1,0 +1,9 @@
+source;share/vio_nav/hook/pythonpath.ps1
+source;share/vio_nav/hook/pythonpath.dsv
+source;share/vio_nav/hook/pythonpath.sh
+source;share/vio_nav/hook/ament_prefix_path.ps1
+source;share/vio_nav/hook/ament_prefix_path.dsv
+source;share/vio_nav/hook/ament_prefix_path.sh
+source;../../build/vio_nav/share/vio_nav/hook/pythonpath_develop.ps1
+source;../../build/vio_nav/share/vio_nav/hook/pythonpath_develop.dsv
+source;../../build/vio_nav/share/vio_nav/hook/pythonpath_develop.sh

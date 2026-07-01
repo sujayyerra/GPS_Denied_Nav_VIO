@@ -1,0 +1,12 @@
+Metadata-Version: 2.1
+Name: vio-nav
+Version: 0.1.0
+Summary: GPS-denied VIO navigation simulation: PX4 EKF2 optical flow + rangefinder fusion
+Home-page: UNKNOWN
+Maintainer: mavrick
+Maintainer-email: sujayyerra@gmail.com
+License: MIT
+Platform: UNKNOWN
+
+UNKNOWN
+
